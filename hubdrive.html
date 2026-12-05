@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hubdrive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0a0e16;--panel:#111826;--p2:#172033;--line:#232f47;--ink:#e9eef8;--mut:#8995b1;--acc:#ffd23f;--acc2:#ff9f1c;--ok:#3ddc97;--err:#ff5d6c;color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#f2f5fb;--panel:#fff;--p2:#f5f7fc;--line:#e1e6f1;--ink:#131a2c;--mut:#5b6784;color-scheme:light}}
+*{box-sizing:border-box}html{font:14px/1.5 ui-sans-serif,"Inter",system-ui,"Segoe UI",sans-serif}
+body{margin:0;min-height:100vh;display:grid;grid-template-columns:268px 1fr;color:var(--ink);background:radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--acc) 14%,transparent),transparent),var(--bg)}
+aside{position:sticky;top:0;height:100vh;padding:24px 18px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;gap:12px;align-items:center}.brand b{font-size:18px;letter-spacing:.2px;display:block}.brand small{color:var(--mut)}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1300;box-shadow:0 8px 20px -8px var(--acc2)}
+nav{display:grid;gap:6px}.nav{display:flex;gap:10px;align-items:center;border:0;background:none;color:var(--mut);font:inherit;font-weight:600;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left}
+.nav:hover{background:var(--p2);color:var(--ink)}.nav.on{background:var(--p2);color:var(--acc)}
+.ic{width:18px;height:18px;flex:none}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -28px #000}
+.conn{margin-top:auto;padding:16px;display:grid;gap:10px;background:var(--p2)}.st{display:flex;gap:9px;align-items:center;font-weight:600}
+#dot{width:9px;height:9px;border-radius:50%;background:var(--err)}#dot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}#dot.demo{background:var(--acc)}
+.hint{margin:0;color:var(--mut);font-size:12px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 15px;border-radius:10px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:.15s}
+.btn:hover{border-color:var(--acc);transform:translateY(-1px)}.btn.pri{border:0;color:#1a1300;background:linear-gradient(135deg,var(--acc),var(--acc2))}.btn.ghost{background:none}
+main{padding:30px 38px;min-width:0}.view{display:none}.view.on{display:block;animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}h2{margin:0;font-size:26px;letter-spacing:-.4px}
+.sub,.crumbs{color:var(--mut);margin-top:4px}.crumbs button{border:0;background:none;color:var(--mut);font:inherit;cursor:pointer;padding:2px 3px;border-radius:5px}.crumbs button:hover{color:var(--acc)}.tools{display:flex;gap:8px;flex-wrap:wrap}
+#list{overflow:hidden;min-height:260px}.row{display:grid;grid-template-columns:34px 1fr 100px auto;gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row:hover{background:var(--p2)}.row.d{cursor:pointer}.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sz{color:var(--mut);text-align:right}
+.fi{color:var(--mut)}.d .fi{color:var(--acc)}.au .fi{color:var(--ok)}.act{display:flex;gap:2px;opacity:.55}.row:hover .act{opacity:1}
+.ib{border:0;background:none;color:var(--ink);padding:7px;border-radius:8px;cursor:pointer}.ib:hover{background:var(--line)}.ib.x:hover{color:var(--err)}
+.empty{display:grid;place-items:center;gap:6px;padding:70px 20px;color:var(--mut);text-align:center}.empty .ic{width:42px;height:42px;color:var(--line)}
+.drop{margin:18px;padding:30px;border:2px dashed var(--line);border-radius:14px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over,#list.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,transparent)}.drop:focus-visible,.nav:focus-visible,.btn:focus-visible,.ib:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.drop b{color:var(--ink);display:block;font-size:15px}
+canvas{width:calc(100% - 36px);height:130px;margin:0 18px;display:block;background:var(--p2);border-radius:12px}.meta{padding:10px 18px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:6px 18px 18px}label{display:grid;gap:6px;font-size:12px;color:var(--mut);font-weight:600}
+input,select{font:inherit;color:var(--ink);background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.chk{display:flex;gap:9px;align-items:center;align-self:end;padding-bottom:9px}.chk input{accent-color:var(--acc);width:17px;height:17px}.bar{display:flex;gap:10px;padding:0 18px 18px;flex-wrap:wrap}
+.prog{height:6px;margin:0 18px 18px;border-radius:9px;background:var(--p2);overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .15s}
+#toasts{position:fixed;right:20px;bottom:20px;display:grid;gap:8px;z-index:9}.toast{padding:12px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);box-shadow:0 14px 34px -14px #000;animation:in .2s}
+.toast.ok{border-left-color:var(--ok)}.toast.err{border-left-color:var(--err)}
+.helpbtn{position:fixed;bottom:20px;left:20px;z-index:20;width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1300;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px -8px var(--acc2)}
+.helpbtn:hover{transform:scale(1.07)}
+#helpdlg pre{font:14px/1.55 ui-sans-serif,system-ui,sans-serif;white-space:pre-wrap}
+dialog{width:min(760px,92vw);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink)}dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
+dialog header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700}
+pre{margin:0;padding:18px;max-height:60vh;overflow:auto;font:12px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+@media(max-width:820px){body{grid-template-columns:1fr}aside{position:static;height:auto}.conn{margin-top:0}main{padding:20px}}
+</style></head><body>
+<aside>
+ <div class="brand"><div class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12v0M8 8v8M12 4v16M16 8v8M20 12v0"/></svg></div><div><b>Hubdrive</b><small>files &amp; sounds for your hub</small></div></div>
+ <nav aria-label="Main navigation"><button class="nav on" data-v="files" aria-current="page"></button><button class="nav" data-v="audio"></button></nav>
+ <div class="card conn"><div class="st"><i id="dot"></i><span id="stx">Not connected</span></div>
+ <button class="btn pri" id="conn">Connect hub</button><button class="btn ghost" id="demo">Try demo mode</button>
+ <p class="hint">Works with the stock LEGO firmware over USB (Chrome or Edge). Close the official app first. Disconnect when finished so the hub restarts normally. Sounds go in /extra_files; sample programs appear in the hub menu slots.</p></div>
+</aside>
+<main>
+<section class="view on" id="v-files">
+ <div class="head"><div><h2>Files</h2><div class="crumbs" id="crumbs"></div></div>
+ <div class="tools"><button class="btn" id="up1"></button><button class="btn" id="mk"></button><button class="btn" id="rf"></button><input id="fin" type="file" multiple hidden></div></div>
+ <div class="card" id="list"></div>
+</section>
+<section class="view" id="v-audio">
+ <div class="head"><div><h2>Audio studio</h2><div class="sub">Drop a sound, shape it, send it to the hub. Unsigned12 is the usual format for stock sounds. Optionally upload a sample program that shows up in a chosen hub menu slot.</div></div></div>
+ <div class="card">
+  <div class="drop" id="dz" role="button" tabindex="0" aria-label="Choose an audio file"><b>Drop an audio file here</b>or click to browse · mp3, wav, ogg, m4a, flac<input id="ain" type="file" accept="audio/*" hidden></div>
+  <canvas id="wf"></canvas><div class="meta" id="meta">No file selected yet.</div>
+  <div class="grid">
+   <label>Name on hub<input id="name" list="stock" placeholder="pick a stock name to replace it"><datalist id="stock"></datalist></label>
+   <label>Sample rate (Hz)<input id="rate" type="number" value="16000"></label>
+   <label>Max length (s)<input id="max" type="number" value="10"></label>
+   <label>Sample format<select id="fmt"><option>signed16</option><option>unsigned16</option><option selected>unsigned12</option></select></label>
+   <label class="chk"><input id="norm" type="checkbox" checked>Normalize + fade</label>
+   <label class="chk"><input id="sampleprog" type="checkbox" checked>Also upload a sample program</label>
+   <label>Slot on hub<select id="slot"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option></select></label>
+  </div>
+  <div class="prog" id="prog"><i></i></div>
+  <div class="bar"><button class="btn pri" id="up"></button><button class="btn" id="pv"></button><button class="btn ghost" id="det">Detect format from hub</button></div>
+ </div>
+</section>
+</main>
+<dialog id="dlg"><header><span id="dt"></span><button class="ib" id="dx">✕</button></header><pre id="db"></pre></dialog>
+<dialog id="helpdlg"><header>How to use sounds in your code<button class="ib" id="helpx">✕</button></header><pre id="helpbody"></pre></dialog>
+<button class="helpbtn" id="helpbtn" title="Help">?</button>
+<div id="toasts"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=s=>[...document.querySelectorAll(s)],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const P={folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',wave:'<path d="M4 12v0M8 8v8M12 4v16M16 8v8M20 12v0"/>',down:'<path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/>',up:'<path d="M12 16V5m0 0l-4 4m4-4l4 4M5 20h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',play:'<path d="M7 4l13 8-13 8z"/>',plus:'<path d="M12 5v14M5 12h14"/>',ref:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',ear:'<path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2zM21 14a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const set=(s,n,t)=>{$(s).innerHTML=ic(n)+(t?`<span>${t}</span>`:'')};
+set('[data-v=files]','folder','Files');set('[data-v=audio]','wave','Audio studio');set('#up1','up','Upload');set('#mk','plus','New folder');set('#rf','ref','');set('#up','up','Upload to hub');set('#pv','play','Preview');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),fb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB',js=JSON.stringify;
+function toast(m,k=''){const t=document.createElement('div');t.className='toast '+k;t.textContent=m;$('#toasts').append(t);setTimeout(()=>t.remove(),4500)}
+const S=(()=>{try{return JSON.parse(localStorage.hd||'{}')}catch(e){return{}}})(),save=()=>{try{localStorage.hd=JSON.stringify(S)}catch(e){}};
+['rate','max','fmt'].forEach(k=>{if(S[k])$('#'+k).value=S[k];$('#'+k).addEventListener('input',()=>{S[k]=$('#'+k).value;save();soon()})});$('#norm').onchange=()=>soon();
+if(S.sampleprog!=null)$('#sampleprog').checked=!!S.sampleprog;$('#sampleprog').onchange=()=>{S.sampleprog=$('#sampleprog').checked;save()};
+if(S.slot!=null)$('#slot').value=S.slot;$('#slot').onchange=()=>{S.slot=$('#slot').value;save()};
+// ---------- hub link (Web Serial raw REPL)
+let port,wtr,rd,buf='',wake=null,q=Promise.resolve(),be=null,cwd='/',cur=null,raw=false,idleT,IDLE=30000;
+const lock=f=>{const p=q.then(async()=>{clearTimeout(idleT);await ensureRaw();try{return await f()}finally{touch()}});q=p.catch(()=>{});return p},wr=d=>{if(!wtr)throw Error('The hub connection is closed');return wtr.write(typeof d=='string'?new TextEncoder().encode(d):d)},
+ utf8=s=>new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)));
+async function readLoop(){rd=port.readable.getReader();try{for(;;){const{value,done}=await rd.read();if(done)break;for(const b of value)buf+=String.fromCharCode(b);wake&&wake()}}catch(e){}finally{rd.releaseLock()}}
+async function waitFor(t,ms=5000){
+ const end=Date.now()+ms;
+ while(!buf.includes(t)){
+  const left=end-Date.now();
+  if(left<=0)throw Error('The hub did not respond');
+  await new Promise(resolve=>{
+   let settled=false;
+   const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);if(wake===finish)wake=null;resolve()};
+   const timer=setTimeout(finish,Math.min(50,left));
+   wake=finish;
+  });
+ }
+}
+async function ensureRaw(){if(raw)return;await wr('\x03\x03');await sleep(300);buf='';await wr('\x01');await waitFor('raw REPL');raw=true;status('on')}
+async function release(){if(!wtr)return;try{await wr('\x03');await sleep(150);await wr('\x02');await sleep(150);await wr('\x04');await sleep(500)}catch(e){}raw=false}
+function touch(){clearTimeout(idleT);idleT=setTimeout(()=>{q=q.then(async()=>{if(!raw||!port)return;await release();$('#stx').textContent='Connected · firmware resumed';toast('Hub handed back to its normal firmware after being idle. It reconnects automatically on your next action.')}).catch(()=>{})},IDLE)}
+async function execRaw(code){buf='';const d=new TextEncoder().encode(code.replace(/\r\n/g,'\n'));for(let i=0;i<d.length;i+=512){await wr(d.slice(i,i+512));await sleep(10)}
+ await wr('\x04');let ph=0,head='',o='',err='',idle=Date.now();
+ while(ph<3){await new Promise(r=>{wake=r;setTimeout(r,50)});const s=buf;buf='';if(s)idle=Date.now();else if(Date.now()-idle>20000){raw=false;wr('\x03\x03');throw Error('The hub stopped responding')};
+  for(const c of s){if(ph==3)break;if(ph==0){head+=c;if(head.endsWith('OK'))ph=1}else if(c=='\x04')ph++;else if(ph==1)o+=c;else err+=c}}
+ await sleep(40);buf='';if(err.trim())throw Error(utf8(err).trim().split('\n').pop());return utf8(o).replace(/\r/g,'').trim()}
+const srt=(a,b)=>b.d-a.d||a.n.localeCompare(b.n),hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+const real={
+ ls:p=>lock(async()=>(await execRaw(`import os\nfor n in os.listdir(${js(p)}):\n try:\n  st=os.stat(${js(p.replace(/\/$/,''))}+'/'+n)\n  print(n+'\\t'+str(1 if st[0]&0x4000 else 0)+'\\t'+str(st[6]))\n except OSError:\n  pass`)).split('\n').map(l=>l.split('\t')).filter(a=>a.length==3).map(a=>({n:a[0],d:a[1]=='1',s:+a[2]})).sort(srt)),
+ read:(p,pg)=>lock(async()=>{const sz=+await execRaw(`import os\nprint(os.stat(${js(p)})[6])`);await execRaw(`import ubinascii\nf=open(${js(p)},'rb')`);let h='';
+  try{for(;;){const r=(await execRaw('print(ubinascii.hexlify(f.read(512)))')).slice(2,-1);if(!r)break;h+=r;pg&&pg(Math.min(1,h.length/2/(sz||1)))}}finally{await execRaw('f.close()')}
+  return Uint8Array.from(h.match(/../g)||[],x=>parseInt(x,16))}),
+ write:(p,d,pg)=>lock(async()=>{await execRaw(`import os,ubinascii\ntry:\n os.remove(${js(p)})\nexcept OSError:\n pass\nf=open(${js(p)},'wb')`);
+  try{for(let i=0;i<d.length;i+=768){await execRaw(`f.write(ubinascii.a2b_base64('${btoa(String.fromCharCode(...d.subarray(i,i+768)))}'))`);pg(Math.min(1,(i+768)/Math.max(1,d.length)))}}catch(e){try{await execRaw('f.close()')}catch(x){}throw e}
+  await execRaw('f.close()');const n=await execRaw(`print(os.stat(${js(p)})[6])`);if(+n!=d.length)throw Error(`Size mismatch: hub has ${n} bytes, sent ${d.length}`)}),
+ rm:(p,d)=>lock(()=>execRaw(`import os\nos.${d?'rmdir':'remove'}(${js(p)})`)),mkdir:p=>lock(()=>execRaw(`import os\nos.mkdir(${js(p)})`)),
+ play:p=>lock(()=>execRaw(`import hub as h\nh.sound.play(${js(p)})`))};
+// ---------- demo hub (in memory)
+const demo=(()=>{const M=new Map([['/',null],['/extra_files',null],['/projects',null]]),te=s=>new TextEncoder().encode(s),par=p=>p.slice(0,p.lastIndexOf('/'))||'/';
+ const tone=(f,s)=>{const n=16000*s|0,dv=new DataView(new ArrayBuffer(n*2));for(let i=0;i<n;i++)dv.setInt16(i*2,Math.sin(i*f*6.283/16000)*Math.exp(-3*i/n)*14000,true);return new Uint8Array(dv.buffer)};
+ [['Hello',440,.7],['Zap',880,.4],['Laser',1200,.5],['Tadaa',660,.9],['Wow',520,.6],['Error',220,.5]].forEach(([n,f,s])=>M.set('/extra_files/'+n,tone(f,s)));
+ M.set('/projects/hello.py',te('hub.sound.play("/extra_files/Hello")\n'));M.set('/readme.txt',te('Demo hub file system.\n'));
+ return{ls:async p=>[...M].filter(([k])=>k!='/'&&par(k)==p).map(([k,v])=>({n:k.split('/').pop(),d:v===null,s:v?v.length:0})).sort(srt),read:async p=>M.get(p),
+  write:async(p,d,pg)=>{for(let i=1;i<=8;i++){pg(i/8);await sleep(50)}M.set(p,d)},rm:async p=>{[...M.keys()].forEach(k=>(k==p||k.startsWith(p+'/'))&&M.delete(k))},
+  mkdir:async p=>M.set(p,null),play:async p=>playF32(toF32(M.get(p),$('#fmt').value),safeRate())}})();
+function status(m){$('#dot').className=m||'';$('#stx').textContent=m=='on'?'Hub connected':m=='demo'?'Demo mode':'Not connected';$('#conn').textContent=m=='on'?'Disconnect':m=='demo'?'Exit demo':'Connect hub'}
+async function disconnect(){clearTimeout(idleT);if(port){try{await (q=q.then(release))}catch(e){}try{await rd.cancel();await sleep(60);wtr.releaseLock();await port.close()}catch(e){}port=null;raw=false}be=null;status('');load()}
+$('#conn').onclick=async()=>{if(port||be)return disconnect();if(!navigator.serial)return toast('This browser has no Web Serial. Use Chrome or Edge, or try demo mode.','err');
+ try{port=await navigator.serial.requestPort();await port.open({baudRate:115200});wtr=port.writable.getWriter();readLoop();
+  await lock(async()=>{});be=real;status('on');toast('Hub connected','ok');cwd='/';await load();await names();if(!S.fmt)detect(true)}
+ catch(e){try{await rd.cancel();await sleep(60);wtr.releaseLock();await port.close()}catch(x){}port=null;raw=false;if(e.name!='NotFoundError')toast(e.message,'err')}};
+$('#demo').onclick=async()=>{if(port)await disconnect();be=demo;status('demo');cwd='/';await load();names();toast('Demo hub loaded. Nothing here touches real hardware.')};
+// ---------- files
+const aud=(p,r)=>p.startsWith('/extra_files')&&!r.d&&!/\.(py|txt|json|md)$/i.test(r.n);
+async function load(){const c=$('#crumbs');c.innerHTML=['/',...cwd.split('/').filter(Boolean)].map((n,i,a)=>`<button data-p="${'/'+a.slice(1,i+1).join('/')}">${i?esc(n):'hub'}</button>`).join(' / ');
+ const L=$('#list');if(!be){L.innerHTML=`<div class="empty">${ic('folder')}<b>No hub connected</b><span>Connect your hub, or try demo mode to explore.</span></div>`;return}
+ try{const r=await be.ls(cwd);L.innerHTML=r.length?r.map(x=>{const p=(cwd=='/'?'':cwd)+'/'+x.n,a=aud(cwd,x);return`<div class="row ${x.d?'d':''} ${a?'au':''}" data-p="${esc(p)}" data-d="${+x.d}"><span class="fi">${ic(x.d?'folder':a?'wave':'file')}</span><span class="nm">${esc(x.n)}</span><span class="sz">${x.d?'':fb(x.s)}</span><span class="act">${x.d?'':(a?`<button class="ib" data-a="play" title="Play on hub">${ic('play')}</button><button class="ib" data-a="ear" title="Listen here">${ic('ear')}</button>`:'')+`<button class="ib" data-a="view" title="View">${ic('eye')}</button><button class="ib" data-a="dl" title="Download">${ic('down')}</button>`}<button class="ib x" data-a="del" title="Delete">${ic('trash')}</button></span></div>`}).join(''):`<div class="empty">${ic('folder')}<b>This folder is empty</b><span>Drop files here to upload.</span></div>`}
+ catch(e){toast(e.message,'err')}}
+const run=f=>async(...a)=>{try{await f(...a)}catch(e){toast(e.message,'err')}};
+$('#crumbs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){cwd=b.dataset.p;load()}};
+$('#list').onclick=run(async e=>{const r=e.target.closest('.row');if(!r)return;const p=r.dataset.p,a=e.target.closest('[data-a]')?.dataset.a;
+ if(!a){if(r.dataset.d=='1'){cwd=p;load()}return}
+ if(a=='play'){await be.play(p);toast('Playing on the hub')}
+ if(a=='ear'){playF32(toF32(await be.read(p),$('#fmt').value),safeRate())}
+ if(a=='view'){const u=await be.read(p);let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(x){t=Array.from({length:Math.ceil(Math.min(u.length,2048)/16)},(_,i)=>{const c=u.slice(i*16,i*16+16);return i.toString(16).padStart(6,'0')+'  '+hex(c).replace(/../g,'$& ').padEnd(48)+[...c].map(b=>b>31&&b<127?String.fromCharCode(b):'.').join('')}).join('\n')+(u.length>2048?`\n… ${fb(u.length)} total`:'')}
+  $('#dt').textContent=p;$('#db').textContent=t;$('#dlg').showModal()}
+ if(a=='dl'){const u=await be.read(p),l=document.createElement('a'),url=URL.createObjectURL(new Blob([u]));l.href=url;l.download=p.split('/').pop();l.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ if(a=='del'&&confirm(`Delete ${p}?`+(p.startsWith('/extra_files')?'':'\n\nThis is outside /extra_files and may be part of the hub system.'))){await be.rm(p,r.dataset.d=='1');toast('Deleted','ok');load()}});
+$('#dx').onclick=()=>$('#dlg').close();$('#rf').onclick=run(()=>load());
+$('#mk').onclick=run(async()=>{if(!be)return toast('Connect first','err');const n=prompt('Folder name');if(n){await be.mkdir((cwd=='/'?'':cwd)+'/'+n.replace(/[^\w .-]/g,'_'));load()}});
+const prog=f=>$('#prog i').style.width=f*100+'%';
+async function putFiles(fs){if(!be)return toast('Connect a hub or try demo mode first','err');for(const f of fs){if(f.type.startsWith('audio/')&&confirm(`“${f.name}” is audio. Convert it in the Audio studio first?`)){pick(f);return}
+ try{await be.write((cwd=='/'?'':cwd)+'/'+f.name,new Uint8Array(await f.arrayBuffer()),prog);toast(`Uploaded ${f.name}`,'ok')}catch(e){toast(e.message,'err')}finally{prog(0)}}load()}
+$('#up1').onclick=()=>$('#fin').click();$('#fin').onchange=e=>{putFiles([...e.target.files]);e.target.value=''};
+const L=$('#list');L.ondragover=e=>{e.preventDefault();L.classList.add('over')};L.ondragleave=()=>L.classList.remove('over');L.ondrop=e=>{e.preventDefault();L.classList.remove('over');putFiles([...e.dataTransfer.files])};
+// ---------- audio studio
+const toF32=(u,f)=>{const dv=new DataView(u.buffer,u.byteOffset,u.byteLength),n=u.length>>1,o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=f=='signed16'?dv.getInt16(i*2,true)/32768:f=='unsigned16'?(dv.getUint16(i*2,true)-32768)/32768:(dv.getUint16(i*2,true)-2048)/2048;return o};
+const enc=(f,m)=>{if(!f||!f.length)throw Error('The audio file contains no samples');const dv=new DataView(new ArrayBuffer(f.length*2));f.forEach((x,i)=>{const y=Math.max(-32768,Math.min(32767,Math.round(x*32767)));m=='unsigned16'?dv.setUint16(i*2,y+32768,true):m=='unsigned12'?dv.setUint16(i*2,(y>>4)+2048,true):dv.setInt16(i*2,y,true)});return new Uint8Array(dv.buffer)};
+function safeRate(){const v=Number($('#rate').value);return Number.isFinite(v)?Math.max(4000,Math.min(48000,Math.round(v))):16000}
+function safeMax(){const v=Number($('#max').value);return Number.isFinite(v)?Math.max(.1,Math.min(30,v)):10}
+function playF32(f,r){
+ const c=new AudioContext(),b=c.createBuffer(1,Math.max(1,f.length),r);
+ b.copyToChannel(f,0);const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);
+ s.onended=()=>c.close().catch(()=>{});s.start();
+}
+async function renderAudio(file){const rate=safeRate(),ms=safeMax(),c=new AudioContext(),ab=await c.decodeAudioData(await file.arrayBuffer());c.close();
+ const n=Math.max(1,Math.round(Math.min(ab.duration,ms)*rate)),oc=new OfflineAudioContext(1,n,rate),s=oc.createBufferSource();s.buffer=ab;s.connect(oc.destination);s.start();
+ const x=(await oc.startRendering()).getChannelData(0).slice();
+ if($('#norm').checked){let pk=0;for(const y of x)pk=Math.max(pk,Math.abs(y));const g=pk?.6/pk:1,fd=Math.min(Math.round(rate*.005),n>>1);for(let i=0;i<n;i++){let y=x[i]*g;if(i<fd)y*=i/fd;if(i>=n-fd)y*=(n-1-i)/fd;x[i]=y}}
+ const o=new Float32Array(n+Math.round(rate*.1));o.set(x);return o}
+function wave(){const c=$('#wf'),f=cur?.f,r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*r;c.height=h*r;const x=c.getContext('2d');x.scale(r,r);if(!f)return;
+ x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--acc');const st=f.length/w;
+ for(let i=0;i<w;i+=3){let m=0;for(let j=Math.floor(i*st);j<Math.min(f.length,Math.floor((i+3)*st));j++)m=Math.max(m,Math.abs(f[j]));const bh=Math.max(2,m*h*.9);x.beginPath();x.roundRect(i,(h-bh)/2,2,bh,1);x.fill()}}
+async function refresh(){if(!cur)return;try{cur.f=await renderAudio(cur.file);wave();const r=safeRate();$('#meta').textContent=`${cur.file.name} · ${(cur.f.length/r).toFixed(2)} s · ${r} Hz · ${fb(cur.f.length*2)} on the hub`}catch(e){toast('Could not decode that file','err')}}
+let tm;const soon=()=>{clearTimeout(tm);tm=setTimeout(refresh,250)};
+function pick(f){cur={file:f};if(!$('#name').value)$('#name').value=f.name.replace(/\.[^.]+$/,'').replace(/[^\w ]/g,'_').slice(0,24);show('audio');refresh()}
+const dz=$('#dz');dz.onclick=()=>$('#ain').click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#ain').click()}};$('#ain').onchange=e=>{if(e.target.files[0])pick(e.target.files[0]);e.target.value=''};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');e.dataTransfer.files[0]&&pick(e.dataTransfer.files[0])};
+async function names(){if(!be)return;const r=await be.ls('/extra_files').catch(()=>[]);$('#stock').innerHTML=r.filter(x=>!x.d).map(x=>`<option value="${esc(x.n)}">`).join('')}
+$('#pv').onclick=()=>cur?.f?playF32(toF32(enc(cur.f,$('#fmt').value),$('#fmt').value),safeRate()):toast('Choose a sound first','err');
+$('#up').onclick=run(async()=>{if(!cur?.f)return toast('Choose a sound first','err');if(!be)return toast('Connect a hub or try demo mode first','err');
+ const n=($('#name').value.trim()||'sound').replace(/[^\w -]/g,'_').replace(/^\.+|\.+$/g,'').slice(0,24)||'sound',d=enc(cur.f,$('#fmt').value);
+ try{
+  await be.write('/extra_files/'+n,d,prog);
+  toast(`Uploaded “${n}” (${fb(d.length)}) and verified`,'ok');
+  if($('#sampleprog').checked){
+   const slot=+$('#slot').value;
+   const py=`import hub\nhub.sound.play("/extra_files/${n}")\nprint("Played ${n}")\n`;
+   try{
+    if(be===real){
+     // Proper slot registration for the hub menu — preserve other slots
+     await execRaw(`import os,time,random
+def ensure_dir(p):
+ try: os.mkdir(p)
+ except OSError: pass
+ensure_dir('/projects')
+slots_path='/projects/.slots'
+slots={}
+try:
+ f=open(slots_path)
+ raw=f.read()
+ f.close()
+ if raw.strip():
+  slots=eval(raw)
+  if not isinstance(slots,dict):
+   slots={}
+except OSError:
+ pass
+# collect existing ids so we don't collide
+existing_ids=set()
+for k in list(slots.keys()):
+ try:
+  existing_ids.add(int(slots[k].get('id',0)))
+ except:
+  pass
+pid=random.randint(10000,999999)
+while pid in existing_ids:
+ pid=random.randint(10000,999999)
+ensure_dir('/projects/'+str(pid))
+f=open('/projects/'+str(pid)+'/__init__.py','w')
+f.write(${js(py)})
+f.close()
+now=int(time.time()*1000)
+# only update the chosen slot; leave every other entry untouched
+slots[${slot}]={'name':${js(n)},'type':'python','modified':now,'id':pid,'project_id':'hd'+str(pid),'created':now}
+f=open(slots_path,'w')
+f.write(repr(slots))
+f.close()
+print('ok')`);
+     toast(`Sample program installed in slot ${slot} (appears in hub menu)`,'ok');
+    }else{
+     // Demo: just drop a .py file
+     try{await be.mkdir('/projects')}catch(e){}
+     await be.write('/projects/'+n+'.py',new TextEncoder().encode(py),prog);
+     toast(`Demo: wrote /projects/${n}.py`,'ok');
+    }
+   }catch(e){toast('Sound uploaded, but sample program failed: '+e.message,'err')}
+  }
+  await names();if(cwd.startsWith('/extra_files')||cwd.startsWith('/projects'))load();
+ }finally{prog(0)}});
+async function detect(quiet){if(!be)return toast('Connect a hub first','err');try{const r=(await be.ls('/extra_files')).filter(x=>!x.d),n=r.find(x=>x.n=='Hello')||r[0];if(!n)return;
+ const u=await be.read('/extra_files/'+n.n),dv=new DataView(u.buffer,u.byteOffset),k=u.length>>1;let mx=0,ju=0,js2=0,pu=0,ps=0;
+ for(let i=0;i<k;i++){const a=dv.getUint16(i*2,true),b=dv.getInt16(i*2,true);mx=Math.max(mx,a);if(i){if(Math.abs(a-pu)>16384)ju++;if(Math.abs(b-ps)>16384)js2++}pu=a;ps=b}
+ const f=mx<4096?'unsigned12':ju<js2?'unsigned16':js2<ju?'signed16':null;if(f){$('#fmt').value=S.fmt=f;save();toast(`Detected ${f} from “${n.n}”`,'ok');soon()}else if(!quiet)toast('Inconclusive. Try again with another sound.','err')}catch(e){if(!quiet)toast(e.message,'err')}}
+$('#det').onclick=()=>detect();
+// ---------- navigation
+function show(v){$$('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));$$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v==v));if(v=='audio')wave()}
+$$('.nav').forEach(b=>b.onclick=()=>show(b.dataset.v));addEventListener('resize',wave);load();
+// ---------- help
+const HELP=`How to play sounds in your own programs
+
+Sounds uploaded with Hubdrive go into /extra_files on the hub.
+
+Basic play:
+  import hub
+  hub.sound.play("/extra_files/MySound")
+
+With the full path (recommended):
+  hub.sound.play("/extra_files/MySound")
+
+Notes
+• The name is case-sensitive and must match exactly what you uploaded.
+• Do not include a file extension.
+• The hub must have already restarted normally after you disconnect from Hubdrive.
+• If you used the “sample program” option, that program appears in the hub menu in the slot you chose and already contains the play call.
+
+Example program:
+  import hub
+  hub.sound.play("/extra_files/Hello")
+  print("Done")
+
+You can also list what is on the hub from the Files tab under /extra_files.`;
+$('#helpbody').textContent=HELP;
+$('#helpbtn').onclick=()=>$('#helpdlg').showModal();
+$('#helpx').onclick=()=>$('#helpdlg').close();
+$('#helpdlg').addEventListener('click',e=>{if(e.target===$('#helpdlg'))$('#helpdlg').close()});
+
+addEventListener('beforeunload',e=>{if(port){e.preventDefault();e.returnValue=''}});
+addEventListener('pagehide',()=>{if(port&&wtr){try{wtr.write(Uint8Array.of(3,2,4))}catch(e){}}});
+navigator.serial?.addEventListener('disconnect',()=>{if(!port)return;port=null;be=null;raw=false;clearTimeout(idleT);status('');toast('The hub was unplugged','err');load()});
+</script></body></html>
